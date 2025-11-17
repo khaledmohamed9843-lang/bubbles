@@ -8,15 +8,15 @@
     <style>
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            /* min-height: 100vh; */
+            min-height: 100vh;
             font-family: 'Arial', sans-serif;
         }
 
         .game-title {
             color: white;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            margin: 10px 0;
-            font-size: 2rem;
+            margin: 30px 0;
+            font-size: 2.5rem;
             font-weight: bold;
         }
 
@@ -37,6 +37,7 @@
         .image-container {
             position: relative;
             width: 100%;
+            max-width: 400px;
             aspect-ratio: 1;
             border-radius: 15px;
             overflow: visible;
@@ -44,6 +45,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            margin: 0 auto;
         }
 
         .boy-image {
@@ -89,14 +91,14 @@
 
         .completion-text {
             background: rgba(255,255,255,0.95);
-            padding: 20px 40px;
+            padding: 15px 30px;
             border-radius: 15px;
-            font-size: 2.5rem;
+            font-size: 2rem;
             font-weight: bold;
             color: #28a745;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             animation: pulse 1s ease-in-out infinite;
-            margin-top: 20px;
+            margin-top: 15px;
             text-align: center;
         }
 
@@ -179,19 +181,19 @@
             .game-title {
                 font-size: 2rem;
             }
-            .boy-image {
-                font-size: 100px;
+            .image-container {
+                max-width: 300px;
             }
             .completion-text {
-                font-size: 2rem;
-                padding: 20px 30px;
+                font-size: 1.5rem;
+                padding: 12px 25px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1 class="game-title text-center">💧 لعبة فقع الفقاعات 🫧</h1>
+        <h1 class="game-title text-center">🫧 لعبة فقع الفقاعات 🫧</h1>
         
         <div class="row g-4">
             <!-- Left Section - Before Eating -->
@@ -233,6 +235,7 @@
         let leftComplete = false;
         let rightComplete = false;
         let celebrationAudio = null;
+        let afterAudio = null;
 
         // Initialize the game
         function initGame() {
@@ -241,6 +244,13 @@
                 celebrationAudio.pause();
                 celebrationAudio.currentTime = 0;
                 celebrationAudio = null;
+            }
+            
+            // Stop after audio if playing
+            if (afterAudio) {
+                afterAudio.pause();
+                afterAudio.currentTime = 0;
+                afterAudio = null;
             }
             
             leftBubbles = createBubbles('leftContainer', 30);
@@ -324,15 +334,25 @@
                     text.textContent = 'الحمد لله';
                     rightComplete = true;
                     // Play after.mp3
-                    const audio = new Audio('after.mp3');
-                    audio.play().catch(() => {});
+                    afterAudio = new Audio('after.mp3');
+                    afterAudio.play().catch(() => {});
+                    
+                    // Wait for after.mp3 to finish before checking celebration
+                    afterAudio.addEventListener('ended', function() {
+                        if (leftComplete && rightComplete) {
+                            showCelebration();
+                        }
+                    });
                 }
                 
                 container.parentElement.appendChild(text);
 
-                // Check if both sections are complete
-                if (leftComplete && rightComplete) {
-                    setTimeout(showCelebration, 500);
+                // Check if both sections are complete (only for left side)
+                if (containerId === 'leftContainer' && leftComplete && rightComplete) {
+                    // If right side already finished and audio ended, show celebration
+                    if (!afterAudio || afterAudio.ended) {
+                        setTimeout(showCelebration, 500);
+                    }
                 }
             }
         }
